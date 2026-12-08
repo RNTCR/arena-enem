@@ -1,0 +1,1957 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arena ENEM AI</title>
+<style>
+  :root {
+    --orange-50: #FFF7ED;
+    --orange-100: #FFEDD5;
+    --orange-200: #FED7AA;
+    --orange-500: #F97316;
+    --orange-600: #EA580C;
+    --orange-700: #C2410C;
+    --bg: #F8FAFC;
+    --card: #FFFFFF;
+    --text: #0F172A;
+    --muted: #64748B;
+    --border: #E2E8F0;
+    --green: #16A34A;
+    --green-bg: #F0FDF4;
+    --green-bd: #86EFAC;
+    --red: #DC2626;
+    --red-bg: #FEF2F2;
+    --red-bd: #FCA5A5;
+    --blue: #2563EB;
+    --blue-bg: #EFF6FF;
+    --blue-bd: #93C5FD;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.5;
+  }
+  .hidden { display: none !important; }
+  button, input, select { font-family: inherit; }
+
+  /* Header */
+  header {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(255,255,255,0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  .header-inner {
+    max-width: 1000px; margin: 0 auto; padding: 12px 16px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-logo {
+    width: 38px; height: 38px; border-radius: 11px;
+    background: linear-gradient(135deg, var(--orange-500), var(--orange-600));
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 10px rgba(249,115,22,0.28);
+  }
+  .brand h1 { font-size: 1.18rem; font-weight: 900; letter-spacing: -0.02em; }
+  .brand h1 span { color: var(--orange-600); }
+  .brand-sub { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+  .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .streak-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 7px 11px; border-radius: 11px;
+    background: var(--orange-50); border: 1px solid var(--orange-200);
+    color: var(--orange-700); font-weight: 800; font-size: 0.86rem;
+  }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 13px; border-radius: 11px; border: 1px solid var(--border);
+    background: #fff; color: var(--text); font-weight: 700; font-size: 0.84rem;
+    cursor: pointer; transition: 0.15s;
+  }
+  .btn:hover { background: #F1F5F9; }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .btn-orange {
+    background: linear-gradient(135deg, var(--orange-500), var(--orange-600));
+    color: #fff; border-color: var(--orange-600);
+    box-shadow: 0 4px 12px rgba(234,88,12,0.24);
+  }
+  .btn-orange:hover { background: linear-gradient(135deg, var(--orange-600), var(--orange-700)); }
+  .btn-red { background: var(--red); color: #fff; border-color: var(--red); }
+  .btn-red:hover { background: #B91C1C; }
+  .btn-dark { background: #0F172A; color: #fff; border-color: #0F172A; }
+  .btn-blue { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .btn-proj-on { background: var(--orange-600); color: #fff; border-color: var(--orange-600); }
+
+  /* Main */
+  main { flex: 1; max-width: 1000px; width: 100%; margin: 0 auto; padding: 20px 16px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 18px; margin-bottom: 16px;
+    box-shadow: 0 2px 8px rgba(15,23,42,0.05);
+  }
+  .hero {
+    background: linear-gradient(135deg, var(--orange-500), var(--orange-600));
+    color: #fff; border: none;
+  }
+  .hero h2 { font-size: 1.28rem; font-weight: 900; margin-top: 4px; }
+  .hero p { font-size: 0.86rem; color: #FFEDD5; margin-top: 3px; }
+  .hero-tag {
+    display: inline-block; font-size: 11px; font-weight: 800; text-transform: uppercase;
+    background: rgba(255,255,255,0.18); padding: 3px 9px; border-radius: 7px;
+  }
+
+  .step-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .step-title { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.96rem; }
+  .step-num {
+    width: 24px; height: 24px; border-radius: 50%; background: var(--orange-600);
+    color: #fff; font-size: 12px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .pill {
+    font-size: 12px; font-weight: 800; color: var(--orange-700);
+    background: var(--orange-100); border: 1px solid var(--orange-200);
+    padding: 3px 10px; border-radius: 8px;
+  }
+
+  /* Grids */
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  @media (max-width: 760px) { .grid-4, .grid-3 { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 500px) { .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+
+  .area-btn {
+    padding: 10px; border-radius: 11px; border: 2px solid var(--border);
+    background: #F8FAFC; color: #475569; font-weight: 700; font-size: 0.82rem;
+    cursor: pointer; text-align: center;
+  }
+  .area-btn.active { border-color: var(--orange-500); background: var(--orange-50); color: var(--orange-700); }
+
+  .disc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 9px; margin-top: 12px; }
+  .disc-btn {
+    padding: 12px; border-radius: 11px; border: 2px solid var(--border);
+    background: #fff; text-align: left; cursor: pointer;
+  }
+  .disc-btn.active { border-color: var(--orange-500); background: var(--orange-50); }
+  .disc-name { font-weight: 800; font-size: 0.92rem; color: var(--text); }
+  .disc-btn.active .disc-name { color: var(--orange-700); }
+  .disc-desc { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+
+  .input, .select {
+    width: 100%; padding: 11px 13px; border-radius: 11px;
+    border: 2px solid var(--border); background: #F8FAFC;
+    color: var(--text); font-size: 0.92rem; font-weight: 600; outline: none;
+  }
+  .input:focus, .select:focus { border-color: var(--orange-500); background: #fff; }
+  .label { display: block; font-size: 0.76rem; font-weight: 700; color: var(--muted); margin: 10px 0 5px; }
+
+  .warn-box {
+    margin-top: 10px; padding: 13px 14px; border-radius: 11px;
+    background: #FFFBEB; border: 2px solid #F59E0B; color: #78350F;
+    font-size: 0.86rem;
+  }
+  .warn-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+  .mode-btn {
+    padding: 13px; border-radius: 12px; border: 2px solid var(--orange-200);
+    background: var(--orange-50); text-align: left; cursor: pointer;
+  }
+  .mode-btn.active {
+    border-color: var(--orange-600);
+    background: linear-gradient(135deg, var(--orange-500), var(--orange-600));
+    color: #fff;
+  }
+  .mode-tag { font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--orange-600); }
+  .mode-btn.active .mode-tag { color: #FFEDD5; }
+  .mode-title { font-size: 0.94rem; font-weight: 800; margin-top: 2px; }
+  .mode-desc { font-size: 0.76rem; color: var(--muted); margin-top: 3px; }
+  .mode-btn.active .mode-desc { color: #FFF7ED; }
+
+  /* Quiz */
+  .quiz-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .source-tag {
+    padding: 5px 11px; border-radius: 9px; font-size: 12px; font-weight: 800; border: 1px solid;
+  }
+  .src-ia { background: var(--green-bg); border-color: var(--green-bd); color: #166534; }
+  .src-enem { background: var(--blue-bg); border-color: var(--blue-bd); color: #1E40AF; }
+  .src-off { background: var(--orange-50); border-color: var(--orange-200); color: var(--orange-700); }
+
+  .q-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+  .q-statement { font-size: 1.04rem; line-height: 1.68; color: #1E293B; }
+  .q-statement p { margin-bottom: 10px; }
+  .q-img { max-width: 100%; max-height: 360px; border-radius: 10px; border: 1px solid var(--border); margin: 10px auto; display: block; object-fit: contain; background: #fff; }
+
+  .opt-list { display: flex; flex-direction: column; gap: 9px; margin-top: 16px; }
+  .opt-btn {
+    display: flex; align-items: flex-start; gap: 11px; width: 100%;
+    padding: 13px; border-radius: 11px; border: 2px solid var(--border);
+    background: #F8FAFC; text-align: left; cursor: pointer;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--orange-500); background: var(--orange-50); }
+  .opt-btn:disabled { cursor: default; }
+  .opt-let {
+    width: 30px; height: 30px; border-radius: 8px; background: #E2E8F0; color: #334155;
+    font-weight: 800; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .opt-txt { font-size: 0.95rem; color: #1E293B; flex: 1; padding-top: 2px; }
+  .opt-btn.correct { border-color: var(--green); background: var(--green-bg); }
+  .opt-btn.correct .opt-let { background: var(--green); color: #fff; }
+  .opt-btn.wrong { border-color: var(--red); background: var(--red-bg); }
+  .opt-btn.wrong .opt-let { background: var(--red); color: #fff; }
+  .opt-btn.dim { opacity: 0.55; }
+
+  .res-banner { padding: 13px 15px; border-radius: 11px; margin-bottom: 12px; border: 1px solid; font-weight: 800; }
+  .res-banner.ok { background: var(--green-bg); border-color: var(--green-bd); color: #166534; }
+  .res-banner.err { background: var(--red-bg); border-color: var(--red-bd); color: #991B1B; }
+  .tip-box { background: var(--orange-50); border: 1px solid var(--orange-200); padding: 12px 14px; border-radius: 11px; margin-bottom: 12px; font-size: 0.88rem; }
+  .exp-box { background: #F8FAFC; border: 1px solid var(--border); padding: 13px; border-radius: 11px; font-size: 0.94rem; line-height: 1.62; }
+  .exp-box p { margin-bottom: 8px; }
+
+  /* Projector Mode */
+  body.projector .q-statement { font-size: 1.46rem !important; line-height: 1.75 !important; }
+  body.projector .opt-txt { font-size: 1.28rem !important; }
+  body.projector .opt-let { width: 40px; height: 40px; font-size: 1.1rem; }
+  body.projector .exp-box { font-size: 1.18rem !important; }
+
+  /* Footer */
+  footer { border-top: 1px solid var(--border); background: #fff; padding: 10px 16px; margin-top: 20px; }
+  .footer-inner { max-width: 1000px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; }
+  .credit { font-size: 11px; color: #94A3B8; }
+  .lock-btn { background: none; border: none; color: #CBD5E1; cursor: pointer; padding: 5px; border-radius: 7px; display: inline-flex; }
+  .lock-btn:hover { color: var(--orange-600); background: var(--orange-50); }
+
+  /* Modals */
+  .backdrop {
+    position: fixed; inset: 0; z-index: 50; background: rgba(15,23,42,0.65);
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal { background: #fff; border-radius: 15px; max-width: 420px; width: 100%; padding: 20px; }
+  .modal-lg { max-width: 680px; max-height: 88vh; overflow-y: auto; }
+  .exam-cat { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--orange-600); margin: 12px 0 6px; letter-spacing: 0.03em; }
+  .exam-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 7px; }
+  .exam-link {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border);
+    background: #F8FAFC; color: var(--text); text-decoration: none;
+    font-size: 0.82rem; font-weight: 700; transition: 0.15s;
+  }
+  .exam-link:hover { border-color: var(--blue-bd); background: var(--blue-bg); color: var(--blue); }
+  .admin-wrap { position: fixed; inset: 0; z-index: 55; background: var(--bg); overflow-y: auto; padding: 18px 16px; }
+  .admin-inner { max-width: 1000px; margin: 0 auto; }
+
+  .kpi { font-size: 1.65rem; font-weight: 900; margin-top: 3px; }
+  .bar-item { margin-bottom: 10px; }
+  .bar-head { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 700; margin-bottom: 3px; }
+  .bar-bg { height: 9px; background: #E2E8F0; border-radius: 99px; overflow: hidden; }
+  .bar-fg { height: 100%; background: linear-gradient(90deg, var(--orange-500), var(--green)); }
+
+  #toast-area { position: fixed; bottom: 16px; right: 16px; z-index: 80; display: flex; flex-direction: column; gap: 7px; max-width: 320px; }
+  .toast { padding: 10px 13px; border-radius: 10px; color: #fff; font-size: 0.82rem; font-weight: 700; background: #0F172A; }
+  .toast.ok { background: var(--green); }
+  .toast.err { background: var(--red); }
+</style>
+</head>
+<body>
+
+<div id="toast-area"></div>
+
+<!-- CABEÇALHO -->
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+          <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Arena <span>ENEM AI</span></h1>
+        <div id="header-sub" class="brand-sub">4 Áreas • 12 Disciplinas • IA Gratuita Sem Chave + Provas INEP</div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <div class="streak-badge" title="Sequência de acertos">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style="color:#F97316">
+          <path d="M12 2c.5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5A2.5 2.5 0 0 0 11 11c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6z"/>
+        </svg>
+        <span id="streak-count">0</span>
+      </div>
+
+      <button id="btn-exams-top" type="button" class="btn" style="background:var(--blue-bg);color:var(--blue);border-color:var(--blue-bd);" title="Acervo oficial de provas anteriores (ENEM e Vestibulares)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+        </svg>
+        <span>Provas Anteriores</span>
+      </button>
+
+      <button id="btn-projector" type="button" class="btn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+        </svg>
+        <span>Modo Projetor</span>
+      </button>
+
+      <button id="btn-clear-key-top" type="button" class="btn btn-red hidden">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+        <span>Limpar Chave</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- TELA 1: CONFIGURAÇÃO -->
+  <section id="view-setup">
+    <div class="card hero">
+      <span class="hero-tag">Todas as Áreas do ENEM • 100% Gratuito para Alunos e Professores</span>
+      <h2>Escolha a Disciplina e Inicie o Treino</h2>
+      <p>Geração de questões inéditas com IA sem precisar de chave ou cadastro + banco oficial do ENEM.</p>
+    </div>
+
+    <div class="card">
+      <div class="step-head">
+        <div class="step-title"><span class="step-num">1</span> Área do Conhecimento e Disciplina</div>
+      </div>
+      <div id="areas-box" class="grid-4"></div>
+      <div id="discs-box" class="disc-grid"></div>
+    </div>
+
+    <div class="card">
+      <div class="step-head">
+        <div class="step-title"><span class="step-num">2</span> Assunto </div>
+        <span id="disc-pill" class="pill">Química</span>
+      </div>
+      <select id="topic-select" class="select"></select>
+      <label class="label" for="custom-topic">Tema livre (opcional):</label>
+      <input id="custom-topic" class="input" type="text" placeholder="Digite um tema específico da aula de hoje...">
+      <div id="topic-warn-box" class="warn-box hidden"></div>
+    </div>
+
+    <div class="card">
+      <div class="step-head">
+        <div class="step-title"><span class="step-num">3</span> Modalidade das Questões</div>
+      </div>
+      <div class="grid-3">
+        <button id="mode-1" type="button" class="mode-btn">
+          <div class="mode-tag">Fixação IA</div>
+          <div class="mode-title">1. Questões inéditas</div>
+          <div class="mode-desc">Criadas na hora por IA para prática rápida.</div>
+        </button>
+        <button id="mode-2" type="button" class="mode-btn active">
+          <div class="mode-tag">Simulado IA</div>
+          <div class="mode-title">2. Questões estilo ENEM</div>
+          <div class="mode-desc">Inéditas e contextualizadas na matriz do exame.</div>
+        </button>
+        <button id="mode-3" type="button" class="mode-btn">
+          <div class="mode-tag">Provas INEP</div>
+          <div class="mode-title">3. Questões que já caíram no ENEM</div>
+          <div class="mode-desc">Busca questões reais de provas anteriores.</div>
+        </button>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:10px;">
+      <button id="btn-start" type="button" class="btn btn-orange" style="flex:2;min-width:220px;padding:15px;font-size:1.02rem;font-weight:900;">
+        Gerar Questão Agora
+      </button>
+      <button id="btn-gemini-web" type="button" class="btn" style="flex:1;min-width:200px;padding:15px;font-size:0.88rem;border-color:var(--orange-200);color:var(--orange-700);background:var(--orange-50);" title="Copia o comando pronto e abre o Gemini gratuito no navegador">
+        Copiar Prompt p/ Gemini Web ↗
+      </button>
+    </div>
+  </section>
+
+  <!-- TELA 2: QUESTÃO -->
+  <section id="view-quiz" class="hidden">
+    <div class="quiz-top">
+      <button id="btn-back" type="button" class="btn">← Trocar Disciplina / Tema</button>
+      <span id="source-badge" class="source-tag src-enem">Prova Oficial ENEM</span>
+    </div>
+
+    <div class="card">
+      <div class="q-meta">
+        <span id="meta-area" class="pill" style="background:#F1F5F9;color:#475569;border-color:#CBD5E1;">Área</span>
+        <span id="meta-disc" class="pill">Disciplina</span>
+        <span id="meta-topic" style="font-size:0.84rem;font-weight:700;color:#475569;">Assunto</span>
+      </div>
+
+      <div id="q-statement" class="q-statement"></div>
+      <div id="q-images" class="hidden"></div>
+      <div id="q-options" class="opt-list"></div>
+    </div>
+
+    <div id="feedback-box" class="card hidden">
+      <div id="res-banner" class="res-banner ok"></div>
+      <div class="tip-box"><strong>Dica Relâmpago:</strong> <span id="tip-text"></span></div>
+      <div style="font-weight:800;margin-bottom:6px;">Resolução / Gabarito Comentado</div>
+      <div id="exp-text" class="exp-box"></div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
+        <button id="btn-next" type="button" class="btn btn-orange" style="flex:1;padding:12px;">Próxima Questão →</button>
+        <button id="btn-change" type="button" class="btn" style="padding:12px;">Mudar Tema</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- RODAPÉ -->
+<footer id="app-footer">
+  <div class="footer-inner">
+    <span id="footer-credit" class="credit"></span>
+    <button id="btn-lock" type="button" class="lock-btn" title="Área Restrita (Ctrl + Shift + L)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+      </svg>
+    </button>
+  </div>
+</footer>
+
+<!-- MODAL ACERVO DE PROVAS ANTERIORES -->
+<div id="exams-modal" class="backdrop hidden">
+  <div class="modal modal-lg">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--border);">
+      <div>
+        <h3 style="font-size:1.05rem;font-weight:900;">Acervo Oficial de Provas Anteriores</h3>
+        <p style="font-size:0.76rem;color:var(--muted);">Cadernos e gabaritos direto nos portais oficiais das bancas</p>
+      </div>
+      <button id="btn-exams-close" type="button" class="btn" style="padding:5px 9px;">✕</button>
+    </div>
+    <div id="exams-list-container"></div>
+  </div>
+</div>
+
+<!-- MODAL FALLBACK DE PROMPT (CASO NAVEGADOR BLOQUEIE CÓPIA AUTOMÁTICA) -->
+<div id="prompt-modal" class="backdrop hidden">
+  <div class="modal" style="max-width:480px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div>
+        <h3 style="font-size:1rem;font-weight:900;">Copie o Prompt para o Gemini</h3>
+        <p style="font-size:0.76rem;color:var(--muted);">Seu navegador bloqueou a cópia automática; copie abaixo e cole no Gemini:</p>
+      </div>
+      <button id="btn-prompt-close" type="button" class="btn" style="padding:5px 9px;">✕</button>
+    </div>
+    <textarea id="prompt-fallback-text" class="input" rows="5" readonly style="resize:vertical;font-size:0.84rem;line-height:1.45;"></textarea>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+      <button id="btn-prompt-copy-manual" type="button" class="btn">Copiar Texto</button>
+      <a href="https://gemini.google.com/app" target="_blank" rel="noopener" class="btn btn-orange" style="text-decoration:none;">Abrir Gemini Web ↗</a>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DE LOGIN -->
+<div id="login-modal" class="backdrop hidden">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <div>
+        <h3 style="font-size:1.02rem;font-weight:900;">Área Restrita do Idealizador</h3>
+        <p style="font-size:0.76rem;color:var(--muted);">Informe seu token exclusivo</p>
+      </div>
+      <button id="btn-login-close" type="button" class="btn" style="padding:5px 9px;">✕</button>
+    </div>
+    <form id="login-form">
+      <input id="login-token" class="input" type="password" autocomplete="off" placeholder="Digite o token...">
+      <div id="login-err" class="hidden" style="color:var(--red);font-size:0.76rem;font-weight:700;margin-top:5px;">Token inválido.</div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+        <button id="btn-login-cancel" type="button" class="btn">Cancelar</button>
+        <button type="submit" class="btn btn-orange">Entrar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- PAINEL RESTRITO -->
+<div id="admin-view" class="admin-wrap hidden">
+  <div class="admin-inner">
+    <div class="card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+      <div>
+        <div style="font-size:11px;font-weight:800;color:var(--orange-600);text-transform:uppercase;">Área Restrita • Relatórios e Configuração</div>
+        <h2 style="font-size:1.15rem;font-weight:900;">Painel do Idealizador — Prof. Renato C. Rocha</h2>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button id="btn-sync-cloud" type="button" class="btn btn-blue">Carregar Planilha (Nuvem)</button>
+        <button id="btn-csv" type="button" class="btn" style="background:var(--orange-100);color:var(--orange-700);border-color:var(--orange-200);">Exportar CSV</button>
+        <button id="btn-reset" type="button" class="btn" style="background:#FFFBEB;color:#92400E;border-color:#FCD34D;">Zerar Estatísticas</button>
+        <button id="btn-admin-exit" type="button" class="btn btn-dark">Sair</button>
+      </div>
+    </div>
+
+    <!-- Configuração API & Testes -->
+    <div class="card" style="border:2px solid var(--orange-200);">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+        <div>
+          <h3 style="font-size:0.95rem;font-weight:800;">API Key Gemini (Opcional — Sessão Volátil)</h3>
+          <p style="font-size:0.76rem;color:var(--muted);">Sem chave, o app usa automaticamente a IA Gratuita Aberta (funciona mesmo abrindo o arquivo direto no PC).</p>
+        </div>
+        <span id="key-badge" class="pill">Sem chave (IA Gratuita Ativa)</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <input id="api-input" class="input" type="password" autocomplete="off" placeholder="Cole sua API Key opcional (AIza...)" style="flex:1;min-width:210px;">
+        <button id="btn-save-key" type="button" class="btn btn-orange">Salvar na Sessão</button>
+        <button id="btn-test-ia" type="button" class="btn btn-dark">Testar Conexão IA</button>
+        <button id="btn-del-key" type="button" class="btn btn-red">Remover Chave</button>
+      </div>
+      <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+        <span style="font-size:0.78rem;color:var(--muted);"><strong>Acervo Aberto (Sem Chave):</strong> API Pública de Provas Oficiais do ENEM</span>
+        <button id="btn-test-enem" type="button" class="btn btn-blue">Testar API Pública ENEM</button>
+      </div>
+      <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
+          <span style="font-size:0.8rem;font-weight:800;">Gerenciar Portais de Provas Anteriores (Botão do Topo)</span>
+          <button id="btn-reset-exams" type="button" class="btn" style="padding:4px 9px;font-size:0.75rem;">Restaurar Padrão</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px;">
+          <select id="exam-add-cat" class="select" style="width:auto;min-width:150px;padding:7px 10px;font-size:0.82rem;">
+            <option value="Nacional">Nacional</option>
+            <option value="Santa Catarina / Sul">Santa Catarina / Sul</option>
+            <option value="Centro-Oeste e Norte">Centro-Oeste e Norte</option>
+            <option value="Estaduais SP e Militares">Estaduais SP e Militares</option>
+            <option value="Extras / Simulados">Extras / Simulados</option>
+          </select>
+          <input id="exam-add-name" class="input" type="text" placeholder="Nome (ex.: UNICAMP)" style="flex:1;min-width:130px;padding:7px 10px;font-size:0.82rem;">
+          <input id="exam-add-url" class="input" type="url" placeholder="https://..." style="flex:2;min-width:180px;padding:7px 10px;font-size:0.82rem;">
+          <button id="btn-add-exam" type="button" class="btn btn-orange" style="padding:7px 12px;font-size:0.82rem;">Adicionar</button>
+        </div>
+        <div id="admin-exams-list" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+      </div>
+      <div id="test-output" class="hidden" style="margin-top:9px;padding:9px 12px;border-radius:9px;font-size:0.8rem;font-weight:700;border:1px solid;"></div>
+    </div>
+
+    <!-- Proteção de Autoria (Gerador de Assinatura do Rodapé) -->
+    <div class="card" style="border:1px solid var(--border);">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+        <div>
+          <h3 style="font-size:0.92rem;font-weight:800;">Proteção de Autoria (Assinatura do Rodapé)</h3>
+          <p style="font-size:0.75rem;color:var(--muted);">Gere novas linhas codificadas caso queira alterar o texto protegido do rodapé no arquivo HTML.</p>
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <input id="sig-new-text" class="input" type="text" placeholder="Ex.: © 2027 Arena ENEM AI — Idealizado por Prof. Renato C. Rocha" style="flex:1;min-width:220px;padding:8px 11px;font-size:0.84rem;">
+        <button id="btn-gen-sig" type="button" class="btn btn-dark">Gerar Código de Assinatura</button>
+        <button id="btn-copy-sig" type="button" class="btn btn-orange hidden">Copiar Linhas</button>
+      </div>
+      <pre id="sig-output" class="hidden" style="margin-top:8px;padding:10px;border-radius:9px;background:#0F172A;color:#F8FAFC;font-size:0.75rem;overflow-x:auto;white-space:pre-wrap;"></pre>
+    </div>
+
+    <!-- KPIs -->
+    <div class="grid-4" style="margin-bottom:16px;">
+      <div class="card" style="margin-bottom:0;">
+        <div style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;">Respondidas</div>
+        <div id="kpi-tot" class="kpi">0</div>
+      </div>
+      <div class="card" style="margin-bottom:0;">
+        <div style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;">Taxa de Acerto</div>
+        <div id="kpi-acc" class="kpi" style="color:var(--green);">0.0%</div>
+      </div>
+      <div class="card" style="margin-bottom:0;background:var(--green-bg);border-color:var(--green-bd);">
+        <div style="font-size:11px;font-weight:800;color:#166534;text-transform:uppercase;">Melhor Disciplina</div>
+        <div id="kpi-best" style="font-size:1.05rem;font-weight:900;margin-top:6px;">—</div>
+      </div>
+      <div class="card" style="margin-bottom:0;background:var(--red-bg);border-color:var(--red-bd);">
+        <div style="font-size:11px;font-weight:800;color:#991B1B;text-transform:uppercase;">Maior Dificuldade</div>
+        <div id="kpi-worst" style="font-size:1.05rem;font-weight:900;margin-top:6px;">—</div>
+      </div>
+    </div>
+
+    <!-- Barras 12 Disciplinas -->
+    <div class="card">
+      <h3 style="font-size:0.95rem;font-weight:800;margin-bottom:12px;">Desempenho por Disciplina (12 Matérias)</h3>
+      <div id="bars-grid" class="grid-2"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const DEV_HASH = 'd4bd39bb210adb1cf7c9a2d01e6e3d7c2045310f6f3103930dfc249f9e83ade2';
+  const CRED_DATA = 'wqkgQXJlbmEgRU5FTSBBSSDigJQgSWRlYWxpemFkbyBwb3IgUHJvZi4gUmVuYXRvIEMuIFJvY2hh';
+  const CRED_SIG = 'a52c765d5673e3f891e26afd';
+  const SHEET_URL = 'https://script.google.com/macros/s/AKfycbx1PfY1GXj9bch0yew9BRqsI3T-HczLci0l6-io74d-FvTN0TqV-lUD5I3kDeer7r90/exec';
+  let activeAdminToken = '';
+  const S_KEY = 'arena_enem_api_key_session';
+  const S_MOD = 'arena_enem_detected_model';
+  const L_STATS = 'arena_enem_stats_v2';
+  const L_EXAMS = 'arena_enem_exams_portals_v1';
+  const DEFAULT_EXAMS = [
+    { cat: 'Nacional', name: 'ENEM (Portal INEP)', url: 'https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos' },
+    { cat: 'Santa Catarina / Sul', name: 'UFSC (COPERVE)', url: 'https://coperve.ufsc.br/' },
+    { cat: 'Santa Catarina / Sul', name: 'UDESC (Vestibular)', url: 'https://www.udesc.br/vestibular/provasanteriores' },
+    { cat: 'Santa Catarina / Sul', name: 'ACAFE (Medicina/Geral)', url: 'https://acafe.org.br/site/' },
+    { cat: 'Centro-Oeste e Norte', name: 'UnB (Vestibular)', url: 'https://www.cebraspe.org.br/vestibulares/' },
+    { cat: 'Centro-Oeste e Norte', name: 'PAS UnB (1ª, 2ª e 3ª Etapas)', url: 'https://www.cebraspe.org.br/pas/subprogramas/' },
+    { cat: 'Centro-Oeste e Norte', name: 'UFG (Instituto Verbena)', url: 'https://centrodeselecao.ufg.br/' },
+    { cat: 'Centro-Oeste e Norte', name: 'UEG (Núcleo de Seleção)', url: 'https://www.nucleodeselecao.ueg.br/' },
+    { cat: 'Centro-Oeste e Norte', name: 'UFT / UFTO (COPESE)', url: 'https://www.copese.uft.edu.br/' },
+    { cat: 'Estaduais SP e Militares', name: 'FUVEST (USP)', url: 'https://www.fuvest.br/acervo-vestibular/' },
+    { cat: 'Estaduais SP e Militares', name: 'UNICAMP (COMVEST)', url: 'https://www.comvest.unicamp.br/provas-anteriores/' },
+    { cat: 'Estaduais SP e Militares', name: 'UNESP (VUNESP)', url: 'https://www.vunesp.com.br/' },
+    { cat: 'Estaduais SP e Militares', name: 'ITA (Vestibular)', url: 'https://www.vestibular.ita.br/provas.htm' },
+    { cat: 'Estaduais SP e Militares', name: 'IME (Concursos)', url: 'https://www.ime.eb.mil.br/index.php/concursos' }
+  ];
+  const YEARS = [2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015];
+  const ONLINE_CACHE = {};
+  const SEEN_IDS = new Set();
+
+  // Carrega Puter.js APENAS se estiver rodando em servidor web (http/https), evitando o erro "Unsupported Origin" em file:///
+  if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+    const s = document.createElement('script');
+    s.src = 'https://js.puter.com/v2/';
+    s.async = true;
+    document.head.appendChild(s);
+  }
+
+  // 4 Áreas e 12 Disciplinas (4 assuntos Pareto cada)
+  const CURRICULUM = {
+    natureza: {
+      label: 'Ciências da Natureza', offset: 90,
+      discs: {
+        quimica: {
+          label: 'Química', desc: 'Estequiometria, Soluções, Orgânica e Pilhas',
+          kw: ['mol', 'mols', 'molar', 'molaridade', 'ácido', 'acido', 'ph', 'carbono', 'orgânica', 'pilha', 'eletrólise', 'solução', 'reação', 'estequiometria', 'oxidação', 'tabela periódica', 'ligação química', 'isomeria', 'hidrocarboneto'],
+          topics: ['Estequiometria e Cálculos Químicos', 'Soluções, Concentração e pH', 'Funções e Reações Orgânicas', 'Eletroquímica e Termoquímica']
+        },
+        fisica: {
+          label: 'Física', desc: 'Mecânica, Energia, Eletricidade e Ondas',
+          kw: ['velocidade', 'aceleração', 'força', 'newton', 'energia', 'potência', 'corrente', 'resistor', 'tensão', 'onda', 'frequência', 'calor', 'circuito', 'cinemática', 'termodinâmica', 'óptica', 'magnetismo'],
+          topics: ['Cinemática e Leis de Newton', 'Trabalho, Energia e Calorimetria', 'Eletrodinâmica e Circuitos Elétricos', 'Ondulatória e Óptica Geométrica']
+        },
+        biologia: {
+          label: 'Biologia', desc: 'Ecologia, Genética, Evolução e Fisiologia',
+          kw: ['célula', 'dna', 'rna', 'gene', 'genética', 'ecologia', 'ecossistema', 'espécie', 'evolução', 'fotossíntese', 'vacina', 'anticorpo', 'enzima', 'mitose', 'meiose', 'citologia'],
+          topics: ['Ecologia e Impactos Ambientais', 'Genética e Biotecnologia', 'Fisiologia Humana e Imunologia', 'Evolução e Citologia']
+        }
+      }
+    },
+    matematica: {
+      label: 'Matemática', offset: 135,
+      discs: {
+        matematica: {
+          label: 'Matemática', desc: 'Proporção, Funções, Geometria e Probabilidade',
+          kw: ['função', 'porcentagem', 'probabilidade', 'média', 'mediana', 'área', 'volume', 'triângulo', 'gráfico', 'razão', 'proporção', 'equação', 'logaritmo', 'trigonometria', 'matriz', 'geometria', 'análise combinatória'],
+          topics: ['Razão, Proporção e Porcentagem', 'Funções de 1º e 2º Grau', 'Geometria Plana e Espacial', 'Probabilidade e Estatística']
+        }
+      }
+    },
+    humanas: {
+      label: 'Ciências Humanas', offset: 45,
+      discs: {
+        historia: {
+          label: 'História', desc: 'Brasil Colônia/República e História Geral',
+          kw: ['século', 'império', 'república', 'vargas', 'escravidão', 'guerra', 'ditadura', 'colônia', 'revolução', 'industrial', 'idade média', 'feudalismo', 'iluminismo', 'guerra fria'],
+          topics: ['Brasil Colônia e Império', 'Era Vargas e Ditadura Militar', 'Revolução Industrial e Guerras Mundiais', 'Guerra Fria e Mundo Contemporâneo']
+        },
+        geografia: {
+          label: 'Geografia', desc: 'Geopolítica, Urbanização, Agrária e Biomas',
+          kw: ['clima', 'solo', 'urbano', 'urbanização', 'agrário', 'migração', 'território', 'bioma', 'desmatamento', 'globalização', 'relevo', 'hidrografia', 'cartografia', 'geopolítica'],
+          topics: ['Globalização e Geopolítica', 'Urbanização e Demografia', 'Geografia Agrária e Industrial', 'Climatologia e Biomas Brasileiros']
+        },
+        filosofia: {
+          label: 'Filosofia', desc: 'Antiga, Moderna, Ética e Política',
+          kw: ['sócrates', 'platão', 'aristóteles', 'kant', 'descartes', 'ética', 'moral', 'razão', 'rousseau', 'locke', 'nietzsche', 'maquiavel', 'contratualismo', 'epistemologia'],
+          topics: ['Filosofia Antiga (Sócrates, Platão, Aristóteles)', 'Filosofia Moderna e Contratualismo', 'Ética e Filosofia Política', 'Filosofia Contemporânea']
+        },
+        sociologia: {
+          label: 'Sociologia', desc: 'Cultura, Desigualdade, Trabalho e Cidadania',
+          kw: ['durkheim', 'weber', 'marx', 'cultura', 'cidadania', 'movimento social', 'trabalho', 'desigualdade', 'identidade', 'estado', 'etnocentrismo', 'estratificação'],
+          topics: ['Clássicos da Sociologia (Durkheim, Weber, Marx)', 'Cultura, Diversidade e Identidade', 'Mundo do Trabalho e Desigualdade', 'Cidadania, Estado e Movimentos Sociais']
+        }
+      }
+    },
+    linguagens: {
+      label: 'Linguagens e Códigos', offset: 0,
+      discs: {
+        portugues: {
+          label: 'Língua Portuguesa', desc: 'Interpretação, Gêneros e Variação',
+          kw: ['língua', 'linguagem', 'texto', 'gênero', 'variação', 'discurso', 'semântica', 'coesão', 'metáfora', 'sintaxe', 'morfologia', 'crase', 'concordância'],
+          topics: ['Interpretação e Compreensão Textual', 'Gêneros Textuais e Funções da Linguagem', 'Variação Linguística e Norma Culta', 'Semântica, Coesão e Coerência']
+        },
+        literatura: {
+          label: 'Literatura', desc: 'Modernismo, Realismo, Romantismo e Poesia',
+          kw: ['poema', 'poesia', 'romance', 'literatura', 'machado', 'modernismo', 'romantismo', 'barroco', 'eu lírico', 'verso', 'quinhentismo', 'arcadismo', 'realismo', 'parnasianismo'],
+          topics: ['Modernismo Brasileiro (1ª, 2ª e 3ª Fases)', 'Realismo e Machado de Assis', 'Romantismo e Barroco', 'Poesia Contemporânea e Figuras de Linguagem']
+        },
+        ingles: {
+          label: 'Inglês', desc: 'Interpretação, Vocabulário e Cultura',
+          kw: ['the', 'and', 'of', 'to', 'in', 'is', 'that', 'for', 'english', 'inglês', 'false friends', 'phrasal verbs'],
+          topics: ['Interpretação de Textos Jornalísticos', 'Cartuns, Tirinhas e Charges em Inglês', 'Vocabulário e Falsos Cognatos', 'Cultura e Diversidade Anglófona']
+        },
+        espanhol: {
+          label: 'Espanhol', desc: 'Interpretação, Falsos Cognatos e Cultura',
+          kw: ['el', 'la', 'los', 'las', 'del', 'por', 'para', 'con', 'espanhol', 'español', 'heterossemânticos'],
+          topics: ['Interpretação de Textos em Espanhol', 'Falsos Cognatos (Heterossemânticos)', 'Charges, Poemas e Crônicas Hispânicas', 'Cultura e Sociedade Latino-Americana']
+        }
+      }
+    }
+  };
+
+  const state = {
+    area: 'natureza',
+    disc: 'quimica',
+    topic: CURRICULUM.natureza.discs.quimica.topics[0],
+    mode: 2,
+    q: null,
+    answered: false,
+    projector: false,
+    streak: 0,
+    resetArmed: false,
+    resetTimer: null,
+    forceInterdisciplinary: false
+  };
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+  function toast(msg, type) {
+    const el = document.createElement('div');
+    el.className = 'toast' + (type === 'ok' ? ' ok' : type === 'err' ? ' err' : '');
+    el.textContent = msg;
+    $('toast-area').appendChild(el);
+    setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 3400);
+  }
+
+  function renderText(txt) {
+    const safe = esc(txt).replace(/!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)/g, '<img src="$2" alt="$1" class="q-img">');
+    return safe.split(/\n+/).filter(Boolean).map(p => `<p>${p}</p>`).join('');
+  }
+
+  function parseJSON(raw) {
+    const c = String(raw || '').replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
+    const a = c.indexOf('{'), b = c.lastIndexOf('}');
+    if (a === -1 || b <= a) throw new Error('JSON inválido.');
+    return JSON.parse(c.slice(a, b + 1));
+  }
+
+  // SHA-256 puro em JS (funciona em file:/// e http/https sem depender de contexto seguro)
+  function sha256Hex(str) {
+    const bytes = new TextEncoder().encode(String(str || ''));
+    const K = [
+      0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+      0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+      0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+      0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+      0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+      0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+      0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+      0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+    ];
+    let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    const l = bytes.length;
+    const bitLenHi = Math.floor((l * 8) / 0x100000000);
+    const bitLenLo = (l * 8) >>> 0;
+    const padLen = (((l + 8) >> 6) + 1) * 64;
+    const msg = new Uint8Array(padLen);
+    msg.set(bytes);
+    msg[l] = 0x80;
+    const view = new DataView(msg.buffer);
+    view.setUint32(padLen - 8, bitLenHi, false);
+    view.setUint32(padLen - 4, bitLenLo, false);
+    const W = new Uint32Array(64);
+    const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+    for (let i = 0; i < padLen; i += 64) {
+      for (let t = 0; t < 16; t++) W[t] = view.getUint32(i + t * 4, false);
+      for (let t = 16; t < 64; t++) {
+        const s0 = rotr(W[t-15],7) ^ rotr(W[t-15],18) ^ (W[t-15] >>> 3);
+        const s1 = rotr(W[t-2],17) ^ rotr(W[t-2],19) ^ (W[t-2] >>> 10);
+        W[t] = (W[t-16] + s0 + W[t-7] + s1) >>> 0;
+      }
+      let [a,b,c,d,e,f,g,h] = H;
+      for (let t = 0; t < 64; t++) {
+        const S1 = rotr(e,6) ^ rotr(e,11) ^ rotr(e,25);
+        const ch = (e & f) ^ (~e & g);
+        const temp1 = (h + S1 + ch + K[t] + W[t]) >>> 0;
+        const S0 = rotr(a,2) ^ rotr(a,13) ^ rotr(a,22);
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const temp2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + temp1) >>> 0;
+        d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+      }
+      H = [
+        (H[0]+a)>>>0,(H[1]+b)>>>0,(H[2]+c)>>>0,(H[3]+d)>>>0,
+        (H[4]+e)>>>0,(H[5]+f)>>>0,(H[6]+g)>>>0,(H[7]+h)>>>0
+      ];
+    }
+    return H.map(x => x.toString(16).padStart(8,'0')).join('');
+  }
+
+  function decodeB64Utf8(b64) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  function encodeB64Utf8(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  function computeCredSig(text) {
+    return sha256Hex('ARENA-ENEM-INTEGRITY-2026::' + text).slice(0, 24);
+  }
+
+  let integrityLocked = false;
+  let officialCreditText = '';
+
+  function lockAppIntegrity(reason) {
+    if (integrityLocked) return;
+    integrityLocked = true;
+    ['btn-start', 'btn-next', 'btn-gemini-web'].forEach(id => {
+      if ($(id)) { $(id).disabled = true; }
+    });
+    const setup = $('view-setup');
+    if (setup && !$('integrity-alert')) {
+      const warn = document.createElement('div');
+      warn.id = 'integrity-alert';
+      warn.className = 'card';
+      warn.style.cssText = 'background:var(--red-bg);border:2px solid var(--red);color:#991B1B;font-weight:800;';
+      warn.textContent = 'Cópia não autorizada: violação de integridade nos créditos de autoria (' + reason + ').';
+      setup.prepend(warn);
+    }
+  }
+
+  function initFooterIntegrity() {
+    try {
+      officialCreditText = decodeB64Utf8(CRED_DATA);
+      if (computeCredSig(officialCreditText) !== CRED_SIG) {
+        lockAppIntegrity('assinatura inválida');
+        return;
+      }
+    } catch (e) {
+      lockAppIntegrity('dados corrompidos');
+      return;
+    }
+
+    const ensureFooter = () => {
+      let footer = $('app-footer');
+      if (!footer) {
+        footer = document.createElement('footer');
+        footer.id = 'app-footer';
+        footer.innerHTML = '<div class="footer-inner"><span id="footer-credit" class="credit"></span></div>';
+        document.body.appendChild(footer);
+      }
+      footer.style.setProperty('display', 'block', 'important');
+      footer.style.setProperty('visibility', 'visible', 'important');
+      footer.style.setProperty('opacity', '1', 'important');
+
+      let span = $('footer-credit');
+      if (!span) {
+        const inner = footer.querySelector('.footer-inner') || footer;
+        span = document.createElement('span');
+        span.id = 'footer-credit';
+        span.className = 'credit';
+        inner.prepend(span);
+      }
+      if (span.textContent !== officialCreditText) {
+        span.textContent = officialCreditText;
+      }
+      span.style.setProperty('display', 'inline', 'important');
+      span.style.setProperty('visibility', 'visible', 'important');
+      span.style.setProperty('opacity', '1', 'important');
+      span.style.setProperty('font-size', '11px', 'important');
+    };
+
+    ensureFooter();
+    const obs = new MutationObserver(() => ensureFooter());
+    obs.observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true });
+    setInterval(ensureFooter, 2500);
+  }
+
+  // Barreira 1: Filtro Instantâneo Local (sem gastar requisição)
+  function normStr(s) {
+    return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  }
+
+  function matchesKeyword(normText, kw) {
+    const nkw = normStr(kw);
+    if (!nkw || nkw.length < 2) return false;
+    const escaped = nkw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp(`(^|[^a-z0-9])${escaped}($|[^a-z0-9])`, 'i').test(normText);
+  }
+
+  function findTopicMismatch(customText, currentAreaKey, currentDiscKey) {
+    const normText = normStr(customText);
+    if (!normText) return null;
+
+    const IGNORE_SHORT = new Set(['the', 'and', 'of', 'to', 'in', 'is', 'that', 'for', 'el', 'la', 'los', 'las', 'del', 'por', 'para', 'con']);
+
+    // Se bater com alguma palavra-chave da disciplina já selecionada, está coerente
+    const curDisc = CURRICULUM[currentAreaKey].discs[currentDiscKey];
+    const curMatched = curDisc.kw.some(k => !IGNORE_SHORT.has(normStr(k)) && matchesKeyword(normText, k));
+    if (curMatched) return null;
+
+    // Procura correspondência nas outras 11 disciplinas
+    for (const [aKey, aObj] of Object.entries(CURRICULUM)) {
+      for (const [dKey, dObj] of Object.entries(aObj.discs)) {
+        if (aKey === currentAreaKey && dKey === currentDiscKey) continue;
+        const hit = dObj.kw.some(k => !IGNORE_SHORT.has(normStr(k)) && matchesKeyword(normText, k));
+        if (hit) {
+          return { areaKey: aKey, discKey: dKey, discLabel: dObj.label };
+        }
+      }
+    }
+    return null;
+  }
+
+  function findDisciplineByName(name) {
+    const target = normStr(name);
+    if (!target) return null;
+    for (const [aKey, aObj] of Object.entries(CURRICULUM)) {
+      for (const [dKey, dObj] of Object.entries(aObj.discs)) {
+        const lbl = normStr(dObj.label);
+        if (target.includes(lbl) || lbl.includes(target) || target.includes(dKey)) {
+          return { areaKey: aKey, discKey: dKey, discLabel: dObj.label };
+        }
+      }
+    }
+    return null;
+  }
+
+  function hideTopicWarn() {
+    const box = $('topic-warn-box');
+    box.classList.add('hidden');
+    box.innerHTML = '';
+  }
+
+  function showTopicWarn(customText, currentDiscLabel, suggested) {
+    const box = $('topic-warn-box');
+    const sugLabel = suggested ? suggested.discLabel : 'outra disciplina';
+    const switchBtnHtml = suggested
+      ? `<button id="btn-warn-switch" type="button" class="btn btn-orange" style="padding:7px 12px;font-size:0.8rem;">Trocar para ${esc(suggested.discLabel)} e Gerar</button>`
+      : '';
+    box.innerHTML = `
+      <div><strong>Atenção à coerência curricular:</strong> O assunto <strong>"${esc(customText)}"</strong> é típico de <strong>${esc(sugLabel)}</strong>, mas você selecionou <strong>${esc(currentDiscLabel)}</strong>.</div>
+      <div class="warn-actions">
+        ${switchBtnHtml}
+        <button id="btn-warn-force" type="button" class="btn" style="padding:7px 12px;font-size:0.8rem;border-color:#F59E0B;">Gerar mesmo assim (abordagem interdisciplinar)</button>
+      </div>
+    `;
+    box.classList.remove('hidden');
+
+    if (suggested && $('btn-warn-switch')) {
+      $('btn-warn-switch').addEventListener('click', () => {
+        const savedCustom = $('custom-topic').value;
+        state.area = suggested.areaKey;
+        state.disc = suggested.discKey;
+        renderAreas();
+        renderDiscs();
+        $('custom-topic').value = savedCustom;
+        hideTopicWarn();
+        startQuestion(true, false);
+      });
+    }
+    $('btn-warn-force').addEventListener('click', () => {
+      hideTopicWarn();
+      startQuestion(true, true);
+    });
+  }
+
+  function buildPrompt(discLabel, topicLabel, mode, opts = {}) {
+    const inst = mode === 1
+      ? 'Crie 1 questão INÉDITA objetiva de fixação para ensino médio (nível ENEM), direta e clara.'
+      : mode === 2
+      ? 'Crie 1 questão INÉDITA contextualizada no estilo oficial do ENEM, com texto-base curto, comando claro e 5 alternativas plausíveis (apenas 1 correta).'
+      : 'Elabore 1 questão fiel ao estilo de provas anteriores do ENEM sobre o tema.';
+
+    let ruleExtra = '';
+    if (opts.forceInterdisciplinary) {
+      ruleExtra = `\nREGRA INTERDISCIPLINAR OBRIGATÓRIA: O tema "${topicLabel}" pertence originalmente a outra matéria, mas você DEVE elaborar uma questão que avalie EXCLUSIVAMENTE as competências e habilidades de ${discLabel} (use o tema apenas como contexto numérico ou textual, sem exigir conceitos teóricos de outra disciplina).`;
+    } else if (opts.isCustom) {
+      ruleExtra = `\nVALIDAÇÃO DE COERÊNCIA: Primeiro avalie se o assunto "${topicLabel}" pertence à disciplina ${discLabel}. Se o assunto for claramente de outra disciplina e incompatível com ${discLabel}, NÃO invente uma questão errada; retorne APENAS este JSON: {"inconsistent":true,"suggestedDiscipline":"Nome da Disciplina Correta"}. Caso contrário, crie a questão normalmente no formato abaixo.`;
+    }
+
+    return `${inst}\nDisciplina: ${discLabel}. Assunto: ${topicLabel}.${ruleExtra}\nRetorne APENAS um objeto JSON válido neste formato exato: {"statement":"enunciado completo com texto-base e comando","alternatives":["texto A","texto B","texto C","texto D","texto E"],"correctIndex":0,"explanation":"resolução passo a passo comentando por que a correta está certa e os distratores estão errados","tip":"dica rápida de prova"}. Não coloque letras A, B, C, D, E no início das alternativas.`;
+  }
+
+  // Renderização dos Seletores
+  function renderAreas() {
+    $('areas-box').innerHTML = Object.entries(CURRICULUM).map(([k, v]) =>
+      `<button type="button" class="area-btn ${k === state.area ? 'active' : ''}" data-area="${k}">${esc(v.label)}</button>`
+    ).join('');
+    $('areas-box').querySelectorAll('.area-btn').forEach(b => b.addEventListener('click', () => {
+      state.area = b.dataset.area;
+      state.disc = Object.keys(CURRICULUM[state.area].discs)[0];
+      hideTopicWarn();
+      renderAreas();
+      renderDiscs();
+    }));
+  }
+
+  function renderDiscs() {
+    const discs = CURRICULUM[state.area].discs;
+    $('discs-box').innerHTML = Object.entries(discs).map(([k, v]) =>
+      `<button type="button" class="disc-btn ${k === state.disc ? 'active' : ''}" data-disc="${k}">
+        <div class="disc-name">${esc(v.label)}</div>
+        <div class="disc-desc">${esc(v.desc)}</div>
+      </button>`
+    ).join('');
+    $('discs-box').querySelectorAll('.disc-btn').forEach(b => b.addEventListener('click', () => {
+      state.disc = b.dataset.disc;
+      hideTopicWarn();
+      renderDiscs();
+    }));
+    const d = discs[state.disc];
+    $('disc-pill').textContent = d.label;
+    $('topic-select').innerHTML = d.topics.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+    state.topic = d.topics[0];
+  }
+
+  function setMode(m) {
+    state.mode = m;
+    [1, 2, 3].forEach(n => $('mode-' + n).classList.toggle('active', n === m));
+  }
+
+  // Sessão API Key (Opcional)
+  function getKey() {
+    try { return (sessionStorage.getItem(S_KEY) || '').trim(); } catch (e) { return ''; }
+  }
+
+  function getExamsList() {
+    try {
+      const raw = localStorage.getItem(L_EXAMS);
+      if (raw) {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr) && arr.length) return arr;
+      }
+    } catch (e) {}
+    return DEFAULT_EXAMS.map(x => ({ ...x, hidden: false }));
+  }
+
+  function pushCloudPortals(list) {
+    if (!SHEET_URL || !activeAdminToken) return;
+    fetch(SHEET_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      body: JSON.stringify({
+        action: 'savePortals',
+        token: activeAdminToken,
+        portals: list
+      })
+    }).catch(() => {});
+  }
+
+  function loadCloudPortals(onDone) {
+    if (!SHEET_URL) { if (onDone) onDone(); return; }
+    const cbName = 'arenaPortalsCb_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+    const script = document.createElement('script');
+    const timer = setTimeout(() => { cleanup(); if (onDone) onDone(); }, 9000);
+    function cleanup() {
+      clearTimeout(timer);
+      delete window[cbName];
+      if (script.parentNode) script.remove();
+    }
+    window[cbName] = (j) => {
+      cleanup();
+      if (j && j.status === 'ok' && Array.isArray(j.portals) && j.portals.length) {
+        try { localStorage.setItem(L_EXAMS, JSON.stringify(j.portals)); } catch (e) {}
+        renderExamsUI();
+      }
+      if (onDone) onDone();
+    };
+    script.onerror = () => { cleanup(); if (onDone) onDone(); };
+    script.src = `${SHEET_URL}?action=portals&callback=${cbName}`;
+    document.body.appendChild(script);
+  }
+
+  function saveExamsList(list, syncCloud = true) {
+    try { localStorage.setItem(L_EXAMS, JSON.stringify(list)); } catch (e) {}
+    renderExamsUI();
+    if (syncCloud) pushCloudPortals(list);
+  }
+
+  function renderExamsUI() {
+    const list = getExamsList();
+    const visible = list.filter(x => !x.hidden);
+    const cats = [...new Set(visible.map(x => x.cat))];
+    $('exams-list-container').innerHTML = cats.length
+      ? cats.map(c => `
+          <div class="exam-cat">${esc(c)}</div>
+          <div class="exam-grid">
+            ${visible.filter(x => x.cat === c).map(x => `
+              <a class="exam-link" href="${esc(x.url)}" target="_blank" rel="noopener">
+                <span>${esc(x.name)}</span><span>↗</span>
+              </a>
+            `).join('')}
+          </div>
+        `).join('')
+      : '<p style="font-size:0.84rem;color:var(--muted);margin-top:12px;">Nenhum portal visível no momento.</p>';
+
+    if ($('admin-exams-list')) {
+      $('admin-exams-list').innerHTML = list.map((x, idx) => `
+        <span style="display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:8px;font-size:0.75rem;font-weight:700;border:1px solid var(--border);background:${x.hidden ? '#F1F5F9' : '#fff'};opacity:${x.hidden ? '0.55' : '1'};">
+          <button type="button" data-toggle-exam="${idx}" style="background:none;border:none;cursor:pointer;font-weight:700;color:var(--text);" title="Clique para ocultar/exibir aos alunos">
+            ${x.hidden ? '🚫' : '✅'} ${esc(x.name)}
+          </button>
+          ${idx >= DEFAULT_EXAMS.length ? `<button type="button" data-del-exam="${idx}" style="background:none;border:none;cursor:pointer;color:var(--red);font-weight:900;" title="Remover">✕</button>` : ''}
+        </span>
+      `).join('');
+
+      $('admin-exams-list').querySelectorAll('[data-toggle-exam]').forEach(b => {
+        b.addEventListener('click', () => {
+          const i = Number(b.dataset.toggleExam);
+          const cur = getExamsList();
+          cur[i].hidden = !cur[i].hidden;
+          saveExamsList(cur, true);
+          toast('Status atualizado e sincronizado na nuvem.', 'ok');
+        });
+      });
+      $('admin-exams-list').querySelectorAll('[data-del-exam]').forEach(b => {
+        b.addEventListener('click', () => {
+          const i = Number(b.dataset.delExam);
+          const cur = getExamsList();
+          cur.splice(i, 1);
+          saveExamsList(cur, true);
+          toast('Portal removido e sincronizado na nuvem.', 'ok');
+        });
+      });
+    }
+  }
+
+  function syncKeyUI() {
+    const k = getKey();
+    $('btn-clear-key-top').classList.toggle('hidden', !k);
+    $('key-badge').textContent = k ? 'Chave ativa na sessão' : 'Sem chave (IA Gratuita Ativa)';
+    $('api-input').value = k;
+    renderExamsUI();
+  }
+
+  async function detectModel(key, force) {
+    if (!force) {
+      try { const m = sessionStorage.getItem(S_MOD); if (m) return m; } catch (e) {}
+    }
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    const list = (j.models || [])
+      .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+      .map(m => String(m.name || '').replace(/^models\//, ''))
+      .filter(n => /flash/i.test(n) && !/(embedding|audio|tts|image|live|aqa|vision)/i.test(n))
+      .sort((a, b) => parseFloat((b.match(/gemini-(\d+(?:\.\d+)?)/i) || [0,0])[1]) - parseFloat((a.match(/gemini-(\d+(?:\.\d+)?)/i) || [0,0])[1]));
+    const model = list[0] || 'gemini-flash-latest';
+    try { sessionStorage.setItem(S_MOD, model); } catch (e) {}
+    return model;
+  }
+
+  // Fonte A1: IA Gemini Oficial (quando houver chave opcional na sessão)
+  async function fetchGeminiWithKey(discLabel, topicLabel, mode, opts) {
+    const key = getKey();
+    if (!key) return null;
+    const model = await detectModel(key, false);
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+    const prompt = buildPrompt(discLabel, topicLabel, mode, opts);
+    const body = { contents: [{ parts: [{ text: prompt }] }] };
+    if (mode === 3) body.tools = [{ google_search: {} }];
+    else body.generationConfig = { responseMimeType: 'application/json' };
+
+    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const q = parseJSON(data?.candidates?.[0]?.content?.parts?.[0]?.text);
+    if (q.inconsistent) return { inconsistent: true, suggestedDiscipline: q.suggestedDiscipline || '' };
+    if (!Array.isArray(q.alternatives) || q.alternatives.length !== 5) throw new Error('Formato inválido');
+    return {
+      sourceType: 'ia',
+      sourceLabel: `IA Gemini (${model})`,
+      disc: discLabel,
+      topic: topicLabel,
+      statement: q.statement,
+      images: [],
+      alternatives: q.alternatives.map(a => String(a).replace(/^[A-Ea-e][\)\.\-]\s*/, '')),
+      correctIndex: Number(q.correctIndex) || 0,
+      explanation: q.explanation || 'Confira o conceito principal do assunto.',
+      tip: q.tip || 'Leia o comando antes do texto.'
+    };
+  }
+
+  // Fonte A2: IA Gratuita Sem Chave (Funciona em file:/// e em qualquer navegador)
+  async function fetchFreeNoKeyAI(discLabel, topicLabel, mode, opts) {
+    const prompt = buildPrompt(discLabel, topicLabel, mode, opts);
+
+    // 1) Pollinations AI (Endpoint público gratuito sem chave, sem login e sem bloqueio de file:///)
+    try {
+      const seed = Math.floor(Math.random() * 1000000);
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 22000);
+      const res = await fetch('https://text.pollinations.ai/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: ctrl.signal,
+        body: JSON.stringify({
+          messages: [
+            { role: 'system', content: 'Você é um professor elaborador de questões do ENEM. Responda estritamente em JSON válido.' },
+            { role: 'user', content: prompt }
+          ],
+          model: 'openai',
+          seed: seed,
+          jsonMode: true
+        })
+      });
+      clearTimeout(timer);
+      if (res.ok) {
+        const raw = await res.text();
+        const q = parseJSON(raw);
+        if (q.inconsistent) return { inconsistent: true, suggestedDiscipline: q.suggestedDiscipline || '' };
+        if (Array.isArray(q.alternatives) && q.alternatives.length === 5) {
+          return {
+            sourceType: 'ia',
+            sourceLabel: 'IA Inédita Gratuita (Sem Chave)',
+            disc: discLabel,
+            topic: topicLabel,
+            statement: q.statement,
+            images: [],
+            alternatives: q.alternatives.map(a => String(a).replace(/^[A-Ea-e][\)\.\-]\s*/, '')),
+            correctIndex: Number(q.correctIndex) || 0,
+            explanation: q.explanation || 'Confira o conceito principal do assunto.',
+            tip: q.tip || 'Leia o comando antes do texto.'
+          };
+        }
+      }
+    } catch (e) {}
+
+    // 2) IA nativa do Chrome (Gemini Nano local, se habilitado no navegador)
+    if (typeof window.LanguageModel !== 'undefined') {
+      try {
+        const avail = await window.LanguageModel.availability();
+        if (avail === 'available' || avail === 'readily') {
+          const session = await window.LanguageModel.create();
+          const raw = await session.prompt(prompt);
+          session.destroy();
+          const q = parseJSON(raw);
+          if (q.inconsistent) return { inconsistent: true, suggestedDiscipline: q.suggestedDiscipline || '' };
+          if (Array.isArray(q.alternatives) && q.alternatives.length === 5) {
+            return {
+              sourceType: 'ia',
+              sourceLabel: 'IA Local Gratuita (Gemini Nano)',
+              disc: discLabel,
+              topic: topicLabel,
+              statement: q.statement,
+              images: [],
+              alternatives: q.alternatives.map(a => String(a).replace(/^[A-Ea-e][\)\.\-]\s*/, '')),
+              correctIndex: Number(q.correctIndex) || 0,
+              explanation: q.explanation || 'Confira o conceito principal do assunto.',
+              tip: q.tip || 'Leia o comando antes do texto.'
+            };
+          }
+        }
+      } catch (e) {}
+    }
+
+    // 3) Puter.js (apenas se estiver hospedado via http/https)
+    if (typeof window.puter !== 'undefined' && puter.ai && typeof puter.ai.chat === 'function') {
+      try {
+        const resp = await puter.ai.chat(prompt, { model: 'google/gemini-2.5-flash' });
+        const rawText = typeof resp === 'string'
+          ? resp
+          : (resp?.message?.content?.[0]?.text || resp?.message?.content || resp?.text || JSON.stringify(resp));
+        const q = parseJSON(rawText);
+        if (q.inconsistent) return { inconsistent: true, suggestedDiscipline: q.suggestedDiscipline || '' };
+        if (Array.isArray(q.alternatives) && q.alternatives.length === 5) {
+          return {
+            sourceType: 'ia',
+            sourceLabel: 'IA Inédita Gratuita (Puter)',
+            disc: discLabel,
+            topic: topicLabel,
+            statement: q.statement,
+            images: [],
+            alternatives: q.alternatives.map(a => String(a).replace(/^[A-Ea-e][\)\.\-]\s*/, '')),
+            correctIndex: Number(q.correctIndex) || 0,
+            explanation: q.explanation || 'Confira o conceito principal do assunto.',
+            tip: q.tip || 'Leia o comando antes do texto.'
+          };
+        }
+      } catch (e) {}
+    }
+
+    return null;
+  }
+
+  // Fonte B: API Pública Oficial ENEM
+  async function fetchEnemPublic(areaKey, discKey, topicLabel) {
+    const areaObj = CURRICULUM[areaKey];
+    const discObj = areaObj.discs[discKey];
+    const years = [...YEARS].sort(() => Math.random() - 0.5);
+
+    for (let i = 0; i < 3; i++) {
+      const year = years[i];
+      const cKey = `${year}_${areaObj.offset}`;
+      try {
+        let list = ONLINE_CACHE[cKey];
+        if (!list) {
+          const res = await fetch(`https://api.enem.dev/v1/exams/${year}/questions?limit=45&offset=${areaObj.offset}`);
+          if (!res.ok) continue;
+          const json = await res.json();
+          list = Array.isArray(json.questions) ? json.questions : [];
+          if (list.length) ONLINE_CACHE[cKey] = list;
+        }
+        const lets = ['A', 'B', 'C', 'D', 'E'];
+        const pool = list.filter(q => {
+          const id = `${year}_${q.index}`;
+          if (SEEN_IDS.has(id) || !Array.isArray(q.alternatives) || q.alternatives.length !== 5) return false;
+          if (!lets.includes(String(q.correctAlternative || '').toUpperCase())) return false;
+          if (!q.alternatives.every(a => (a.text && a.text.trim()) || a.file)) return false;
+          if (areaKey === 'linguagens') {
+            if (discKey === 'ingles') return q.language === 'ingles' || (q.index <= 5 && q.language !== 'espanhol');
+            if (discKey === 'espanhol') return q.language === 'espanhol';
+            return q.index >= 6;
+          }
+          return true;
+        });
+        if (!pool.length) continue;
+
+        const words = [...discObj.kw, ...topicLabel.toLowerCase().split(/[\s,()\/]+/).filter(w => w.length > 3)];
+        let chosen = pool[0], best = -1;
+        pool.forEach(q => {
+          const txt = ((q.context || '') + ' ' + (q.alternativesIntroduction || '') + ' ' + (q.title || '')).toLowerCase();
+          let score = Math.random();
+          words.forEach(w => { if (txt.includes(w)) score += 2; });
+          if (score > best) { best = score; chosen = q; }
+        });
+
+        SEEN_IDS.add(`${year}_${chosen.index}`);
+        const stmt = [chosen.context, chosen.alternativesIntroduction].filter(Boolean).join('\n\n') || chosen.title;
+        return {
+          sourceType: 'enem',
+          sourceLabel: `Prova Oficial ENEM (${year} • Q.${chosen.index})`,
+          disc: discObj.label,
+          topic: topicLabel,
+          statement: stmt,
+          images: Array.isArray(chosen.files) ? chosen.files : [],
+          alternatives: chosen.alternatives.map(a => [a.text?.trim(), a.file ? `![](${a.file})` : ''].filter(Boolean).join('\n')),
+          correctIndex: lets.indexOf(String(chosen.correctAlternative).toUpperCase()),
+          explanation: `Gabarito Oficial INEP — ENEM ${year} (Questão ${chosen.index}): Alternativa ${chosen.correctAlternative}.`,
+          tip: 'Identifique o comando da questão e elimine as alternativas que fogem ao recorte do texto.'
+        };
+      } catch (e) {}
+    }
+    return null;
+  }
+
+  // Fonte C: Gerador Paramétrico + Contingência Leve Offline
+  function generateParametric(discKey, discLabel, topicLabel) {
+    const r = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+    const shuffleOpts = (correctVal, wrongs) => {
+      const all = [correctVal, ...wrongs.slice(0, 4)];
+      for (let i = all.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [all[i], all[j]] = [all[j], all[i]];
+      }
+      return { alternatives: all, correctIndex: all.indexOf(correctVal) };
+    };
+
+    if (discKey === 'quimica') {
+      const tipo = r(1, 3);
+      if (tipo === 1) {
+        const mols = r(1, 4), volMl = r(2, 5) * 250;
+        const m = (mols / (volMl / 1000)).toFixed(2).replace('.', ',');
+        const { alternatives, correctIndex } = shuffleOpts(`${m} mol/L`, [
+          `${(mols / volMl).toFixed(4).replace('.', ',')} mol/L`,
+          `${(mols * (volMl / 1000)).toFixed(2).replace('.', ',')} mol/L`,
+          `${(mols * 2).toFixed(2).replace('.', ',')} mol/L`,
+          `${(volMl / 100).toFixed(2).replace('.', ',')} mol/L`
+        ]);
+        return {
+          sourceType: 'off', sourceLabel: 'Modo Offline / Paramétrico', disc: discLabel, topic: topicLabel, images: [],
+          statement: `Um técnico preparou ${volMl} mL de solução aquosa dissolvendo ${mols} mol(s) de soluto em água suficiente. Qual é a concentração molar (molaridade) dessa solução?`,
+          alternatives, correctIndex,
+          explanation: `Converta o volume para litros: V = ${volMl}/1000 = ${volMl/1000} L. Depois aplique M = n/V = ${mols}/${volMl/1000} = ${m} mol/L.`,
+          tip: 'Sempre divida o volume em mL por 1000 antes de calcular a molaridade (M = n/V).'
+        };
+      } else if (tipo === 2) {
+        const exp = r(2, 6);
+        const { alternatives, correctIndex } = shuffleOpts(`pH = ${exp}`, [`pH = ${14 - exp}`, `pH = ${exp + 1}`, `pH = ${exp - 1}`, `pH = 7`]);
+        return {
+          sourceType: 'off', sourceLabel: 'Modo Offline / Paramétrico', disc: discLabel, topic: topicLabel, images: [],
+          statement: `Uma amostra aquosa a 25 °C apresenta concentração hidrogeniônica [H+] = 1,0 × 10^-${exp} mol/L. Qual é o pH dessa solução?`,
+          alternatives, correctIndex,
+          explanation: `Como pH = -log[H+] = -log(10^-${exp}), o valor do pH é igual ao expoente positivo: pH = ${exp}.`,
+          tip: 'Quando [H+] = 10^-x, o pH é exatamente x (e pOH = 14 - x).'
+        };
+      } else {
+        const fator = r(2, 5), massa = fator * 56;
+        const { alternatives, correctIndex } = shuffleOpts(`${massa} g`, [`${fator * 100} g`, `${fator * 44} g`, `${56} g`, `${massa + 44} g`]);
+        return {
+          sourceType: 'off', sourceLabel: 'Modo Offline / Paramétrico', disc: discLabel, topic: topicLabel, images: [],
+          statement: `Na decomposição térmica do CaCO3 (100 g/mol) em CaO (56 g/mol) e CO2 (44 g/mol), qual massa de CaO é formada a partir de ${fator * 100} g de CaCO3 puro?`,
+          alternatives, correctIndex,
+          explanation: `100 g de CaCO3 geram 56 g de CaO. Como temos ${fator} mol(s) (${fator * 100} g), formam-se ${fator} × 56 = ${massa} g de CaO.`,
+          tip: 'Monte a proporção direta entre as massas molares da equação balanceada.'
+        };
+      }
+    }
+
+    if (discKey === 'fisica') {
+      const tipo = r(1, 2);
+      if (tipo === 1) {
+        const i = r(5, 25), u = 220, p = i * u;
+        const { alternatives, correctIndex } = shuffleOpts(`${p} W`, [`${Math.round(u / i)} W`, `${p * 2} W`, `${Math.round(p / 2)} W`, `${i * 110} W`]);
+        return {
+          sourceType: 'off', sourceLabel: 'Modo Offline / Paramétrico', disc: discLabel, topic: topicLabel, images: [],
+          statement: `Um aparelho resistivo ligado a uma rede de ${u} V é percorrido por corrente elétrica de ${i} A. Qual é a potência elétrica dissipada por esse aparelho?`,
+          alternatives, correctIndex,
+          explanation: `Pela equação da potência elétrica P = U · i, temos P = ${u} × ${i} = ${p} W.`,
+          tip: 'Fórmula essencial de eletrodinâmica: P = U · i.'
+        };
+      } else {
+        const v = r(10, 30), t = r(3, 8), d = v * t;
+        const { alternatives, correctIndex } = shuffleOpts(`${d} m`, [`${Math.round(v / t)} m`, `${d + v} m`, `${d * 2} m`, `${t * 10} m`]);
+        return {
+          sourceType: 'off', sourceLabel: 'Modo Offline / Paramétrico', disc: discLabel, topic: topicLabel, images: [],
+          statement: `Um móvel desloca-se em movimento retilíneo uniforme com velocidade escalar constante de ${v} m/s durante ${t} segundos. Qual distância ele percorre nesse intervalo?`,
+          alternatives, correctIndex,
+          explanation: `No MRU, ΔS = v · Δt = ${v} × ${t} = ${d} m.`,
+          tip: 'Verifique se velocidade (m/s) e tempo (s) estão na mesma unidade antes de multiplicar.'
+        };
+      }
+    }
+
+    if (discKey === 'matematica') {
+      const base = r(2, 8) * 100, desc = r(1, 4) * 10, finalVal = base * (1 - desc / 100);
+      const { alternatives, correctIndex } = shuffleOpts(`R$ ${finalVal},00`, [
+        `R$ ${base - desc},00`, `R$ ${base + (base * desc / 100)},00`, `R$ ${base * (desc / 100)},00`, `R$ ${finalVal - 20},00`
+      ]);
+      return {
+        sourceType: 'off', sourceLabel: 'Modo Offline / Paramétrico', disc: discLabel, topic: topicLabel, images: [],
+        statement: `Um equipamento que custava R$ ${base},00 recebeu um desconto promocional de ${desc}% para pagamento à vista. Qual o valor final pago pelo cliente?`,
+        alternatives, correctIndex,
+        explanation: `Desconto de ${desc}% sobre ${base} = R$ ${base * desc / 100},00. Valor final = ${base} - ${base * desc / 100} = R$ ${finalVal},00.`,
+        tip: 'Multiplicar pelo fator (1 - taxa) calcula o valor com desconto em um único passo.'
+      };
+    }
+
+    const fallbackConcepts = {
+      biologia: ['Em ecossistemas aquáticos, o excesso de matéria orgânica e fertilizantes causa eutrofização, cuja consequência direta é:', 'Queda do oxigênio dissolvido devido à decomposição aeróbica, provocando mortandade de peixes.', ['Aumento do O2 dissolvido na água.', 'Redução das bactérias decompositoras.', 'Formação imediata de recifes.', 'Eliminação de nitratos e fosfatos.'], 'Eutrofização = excesso de nutrientes -> proliferação de algas -> consumo de O2 na decomposição.'],
+      historia: ['No Brasil colonial, o sistema de plantation caracterizava-se por latifúndio, monocultura exportadora e trabalho escravizado com o objetivo de:', 'Atender aos interesses mercantilistas da metrópole dentro do Pacto Colonial.', ['Abastecer exclusivamente o mercado interno.', 'Promover a reforma agrária colonial.', 'Substituir a exportação pela indústria.', 'Eliminar o monopólio comercial português.'], 'Plantation colonial = Latifúndio + Monocultura + Escravidão voltados à exportação.'],
+      geografia: ['O estreitamento da base e o alargamento do topo da pirâmide etária brasileira refletem simultaneamente:', 'Queda da taxa de fecundidade e aumento da expectativa de vida da população.', ['Explosão da natalidade infantil.', 'Redução acelerada da população idosa.', 'Queda na expectativa de vida.', 'Aumento da mortalidade infantil.'], 'Base da pirâmide = jovens/natalidade; Topo = idosos/longevidade.'],
+      filosofia: ['Na ética do dever de Immanuel Kant (imperativo categórico), uma ação possui valor moral genuíno quando:', 'É praticada por dever racional universalizável, tratando as pessoas como fins em si mesmas.', ['Visa apenas ao lucro ou vantagem pessoal.', 'Usa outras pessoas como simples meios.', 'Resulta somente do medo da punição.', 'Ignora a dignidade humana em prol da maioria.'], 'Kant = Ética deontológica (agir por dever racional, jamais instrumentalizando o outro).'],
+      sociologia: ['Julgar costumes e práticas de outros povos tomando exclusivamente a própria cultura como modelo superior define o conceito de:', 'Etnocentrismo.', ['Relativismo cultural.', 'Sincretismo social.', 'Empatia antropológica.', 'Pluralismo jurídico.'], 'Etnocentrismo = régua da própria cultura; Relativismo = compreensão da diversidade.'],
+      portugues: ['Em um texto argumentativo, o uso de conectivos como "entretanto", "todavia" e "contudo" estabelece relação semântica de:', 'Oposição ou ressalva (adversidade).', ['Causa e consequência.', 'Finalidade ou objetivo.', 'Conclusão lógica.', 'Condição hipotética.'], 'Mas, porém, contudo, todavia, entretanto = conjunções adversativas.'],
+      literatura: ['A 1ª Fase do Modernismo brasileiro (1922) distinguiu-se pela ruptura estética por meio de:', 'Liberdade formal (verso livre), humor crítico e valorização da fala brasileira.', ['Retorno rigoroso aos sonetos parnasianos.', 'Submissão aos modelos clássicos europeus.', 'Idealização medievalista.', 'Afastamento da cultura popular.'], 'Semana de 1922 = verso livre, ruptura acadêmica e identidade nacional crítica.'],
+      ingles: ['In English texts, the word "actually" is a frequent false cognate whose real meaning in Portuguese is:', 'Na verdade / de fato.', ['Atualmente.', 'Raramente.', 'Recentemente.', 'Infelizmente.'], 'Falso cognato clássico: actually = na verdade; currently = atualmente.'],
+      espanhol: ['En español, la expresión "no solo... sino también" cumple la función argumentativa de:', 'Adicionar informações ou argumentos em favor de uma ideia.', ['Estabelecer oposição exclusiva.', 'Indicar dúvida ou negação.', 'Marcar anterioridade temporal.', 'Expressar condição impossível.'], '"No solo... sino también" equivale a "não só... mas também" (adição).']
+    };
+    const item = fallbackConcepts[discKey] || fallbackConcepts.biologia;
+    const { alternatives, correctIndex } = shuffleOpts(item[1], item[2]);
+    return {
+      sourceType: 'off', sourceLabel: 'Modo Offline / Contingência', disc: discLabel, topic: topicLabel, images: [],
+      statement: item[0], alternatives, correctIndex,
+      explanation: `Resposta correta: ${item[1]}`,
+      tip: item[3]
+    };
+  }
+
+  // Orquestrador Principal
+  async function startQuestion(skipCheck = false, forceInterdisciplinary = false) {
+    if (integrityLocked) return;
+    const areaObj = CURRICULUM[state.area];
+    const discObj = areaObj.discs[state.disc];
+    const customRaw = $('custom-topic').value.trim();
+    const activeTopic = customRaw || state.topic;
+
+    if (forceInterdisciplinary) {
+      state.forceInterdisciplinary = true;
+    } else if (!skipCheck) {
+      state.forceInterdisciplinary = false;
+    }
+
+    // Barreira 1: Filtro instantâneo local para tema livre incompatível
+    if (!skipCheck && customRaw) {
+      const localMismatch = findTopicMismatch(customRaw, state.area, state.disc);
+      if (localMismatch) {
+        showTopicWarn(customRaw, discObj.label, localMismatch);
+        return;
+      }
+    }
+
+    hideTopicWarn();
+    const b1 = $('btn-start'), b2 = $('btn-next');
+    b1.disabled = b2.disabled = true;
+    b1.textContent = b2.textContent = state.mode === 3 ? 'Buscando prova INEP...' : 'IA elaborando questão inédita...';
+
+    const promptOpts = {
+      isCustom: Boolean(customRaw),
+      forceInterdisciplinary: state.forceInterdisciplinary
+    };
+
+    let q = null;
+
+    // Modos 1 e 2: Prioriza IA (Chave opcional -> IA Gratuita sem chave -> Provas INEP -> Paramétrico)
+    if (state.mode === 1 || state.mode === 2) {
+      if (getKey()) {
+        try { q = await fetchGeminiWithKey(discObj.label, activeTopic, state.mode, promptOpts); } catch (e) {}
+      }
+      if (!q) {
+        q = await fetchFreeNoKeyAI(discObj.label, activeTopic, state.mode, promptOpts);
+      }
+      // Barreira 2: Validação semântica retornada pela própria IA
+      if (q && q.inconsistent) {
+        b1.disabled = b2.disabled = false;
+        b1.textContent = 'Gerar Questão Agora';
+        b2.textContent = 'Próxima Questão →';
+        const aiSuggested = findDisciplineByName(q.suggestedDiscipline);
+        showTopicWarn(customRaw, discObj.label, aiSuggested || { areaKey: state.area, discKey: state.disc, discLabel: q.suggestedDiscipline || 'outra área' });
+        return;
+      }
+      if (!q) {
+        q = await fetchEnemPublic(state.area, state.disc, activeTopic);
+      }
+    } else {
+      // Modo 3: Prioriza Provas Reais do ENEM
+      q = await fetchEnemPublic(state.area, state.disc, activeTopic);
+      if (!q && getKey()) {
+        try { q = await fetchGeminiWithKey(discObj.label, activeTopic, 3, promptOpts); } catch (e) {}
+      }
+      if (!q) {
+        q = await fetchFreeNoKeyAI(discObj.label, activeTopic, 3, promptOpts);
+      }
+      if (q && q.inconsistent) {
+        b1.disabled = b2.disabled = false;
+        b1.textContent = 'Gerar Questão Agora';
+        b2.textContent = 'Próxima Questão →';
+        const aiSuggested = findDisciplineByName(q.suggestedDiscipline);
+        showTopicWarn(customRaw, discObj.label, aiSuggested || { areaKey: state.area, discKey: state.disc, discLabel: q.suggestedDiscipline || 'outra área' });
+        return;
+      }
+    }
+
+    if (!q) {
+      q = generateParametric(state.disc, discObj.label, activeTopic);
+    }
+
+    b1.disabled = b2.disabled = false;
+    b1.textContent = 'Gerar Questão Agora';
+    b2.textContent = 'Próxima Questão →';
+
+    state.q = q;
+    state.answered = false;
+    $('view-setup').classList.add('hidden');
+    $('view-quiz').classList.remove('hidden');
+    $('feedback-box').classList.add('hidden');
+
+    const sb = $('source-badge');
+    sb.className = 'source-tag ' + (q.sourceType === 'ia' ? 'src-ia' : q.sourceType === 'enem' ? 'src-enem' : 'src-off');
+    sb.textContent = q.sourceLabel;
+
+    $('meta-area').textContent = areaObj.label;
+    $('meta-disc').textContent = q.disc;
+    $('meta-topic').textContent = q.topic;
+    $('q-statement').innerHTML = renderText(q.statement);
+
+    const imgBox = $('q-images');
+    if (q.images && q.images.length) {
+      imgBox.innerHTML = q.images.map(u => `<img src="${esc(u)}" alt="Figura da questão" class="q-img">`).join('');
+      imgBox.classList.remove('hidden');
+    } else {
+      imgBox.innerHTML = '';
+      imgBox.classList.add('hidden');
+    }
+
+    const lets = ['A', 'B', 'C', 'D', 'E'];
+    $('q-options').innerHTML = q.alternatives.map((alt, i) => `
+      <button type="button" class="opt-btn" data-i="${i}">
+        <span class="opt-let">${lets[i]}</span>
+        <span class="opt-txt">${renderText(alt)}</span>
+      </button>
+    `).join('');
+
+    $('q-options').querySelectorAll('.opt-btn').forEach(btn => {
+      btn.addEventListener('click', () => answerQuestion(Number(btn.dataset.i)));
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function answerQuestion(idx) {
+    if (state.answered || !state.q) return;
+    state.answered = true;
+    const q = state.q, ok = idx === q.correctIndex;
+    const lets = ['A', 'B', 'C', 'D', 'E'];
+
+    state.streak = ok ? state.streak + 1 : 0;
+    $('streak-count').textContent = state.streak;
+
+    const groupName = ($('user-group') ? $('user-group').value.trim() : '') || 'Geral';
+    const areaLabel = CURRICULUM[state.area] ? CURRICULUM[state.area].label : '';
+
+    try {
+      const arr = JSON.parse(localStorage.getItem(L_STATS) || '[]');
+      arr.push({ g: groupName, d: q.disc, t: q.topic, ok, ts: Date.now() });
+      localStorage.setItem(L_STATS, JSON.stringify(arr));
+    } catch (e) {}
+
+    if (SHEET_URL) {
+      fetch(SHEET_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        body: JSON.stringify({
+          group: groupName,
+          area: areaLabel,
+          disc: q.disc,
+          topic: q.topic,
+          source: q.sourceLabel,
+          ok: ok
+        })
+      }).catch(() => {});
+    }
+
+    $('q-options').querySelectorAll('.opt-btn').forEach((b, i) => {
+      b.disabled = true;
+      if (i === q.correctIndex) b.classList.add('correct');
+      else if (i === idx) b.classList.add('wrong');
+      else b.classList.add('dim');
+    });
+
+    const rb = $('res-banner');
+    rb.className = 'res-banner ' + (ok ? 'ok' : 'err');
+    rb.textContent = ok
+      ? `Acertou! Alternativa ${lets[q.correctIndex]}.`
+      : `Incorreto. O gabarito oficial é a Alternativa ${lets[q.correctIndex]}.`;
+
+    $('tip-text').textContent = q.tip;
+    $('exp-text').innerHTML = renderText(q.explanation);
+    $('feedback-box').classList.remove('hidden');
+  }
+
+  // Área Restrita
+  let cloudData = null;
+
+  function renderStats(overrideData) {
+    let data = Array.isArray(overrideData) ? overrideData : cloudData;
+    if (!data) {
+      data = [];
+      try { data = JSON.parse(localStorage.getItem(L_STATS) || '[]'); } catch (e) {}
+    }
+    const tot = data.length, hits = data.filter(x => x.ok).length;
+    $('kpi-tot').textContent = tot;
+    $('kpi-acc').textContent = (tot ? ((hits / tot) * 100).toFixed(1) : '0.0') + '%';
+
+    const allDiscs = [];
+    Object.values(CURRICULUM).forEach(a => Object.values(a.discs).forEach(d => allDiscs.push(d.label)));
+    const list = allDiscs.map(name => {
+      const sub = data.filter(x => x.d === name), c = sub.filter(x => x.ok).length;
+      return { name, tot: sub.length, c, pct: sub.length ? (c / sub.length) * 100 : null };
+    });
+
+    const active = list.filter(x => x.tot > 0);
+    if (active.length) {
+      const best = [...active].sort((a, b) => b.pct - a.pct)[0];
+      const worst = [...active].sort((a, b) => a.pct - b.pct)[0];
+      $('kpi-best').textContent = `${best.name} (${best.pct.toFixed(0)}%)`;
+      $('kpi-worst').textContent = `${worst.name} (${worst.pct.toFixed(0)}%)`;
+    } else {
+      $('kpi-best').textContent = $('kpi-worst').textContent = 'Sem dados';
+    }
+
+    $('bars-grid').innerHTML = list.map(s => {
+      const w = s.pct !== null ? s.pct.toFixed(1) : 0;
+      return `<div class="bar-item">
+        <div class="bar-head"><span>${esc(s.name)}</span><span>${s.c}/${s.tot} (${w}%)</span></div>
+        <div class="bar-bg"><div class="bar-fg" style="width:${w}%"></div></div>
+      </div>`;
+    }).join('');
+  }
+
+  function openLogin() {
+    $('login-err').classList.add('hidden');
+    $('login-token').value = '';
+    $('login-modal').classList.remove('hidden');
+    setTimeout(() => $('login-token').focus(), 40);
+  }
+
+  function showTestOut(msg, ok) {
+    const el = $('test-output');
+    el.textContent = msg;
+    el.style.background = ok ? 'var(--green-bg)' : 'var(--red-bg)';
+    el.style.borderColor = ok ? 'var(--green-bd)' : 'var(--red-bd)';
+    el.style.color = ok ? '#166534' : '#991B1B';
+    el.classList.remove('hidden');
+  }
+
+  // Eventos
+  $('topic-select').addEventListener('change', () => { state.topic = $('topic-select').value; });
+  $('custom-topic').addEventListener('input', () => { hideTopicWarn(); state.forceInterdisciplinary = false; });
+  [1, 2, 3].forEach(n => $('mode-' + n).addEventListener('click', () => setMode(n)));
+  $('btn-start').addEventListener('click', () => startQuestion(false, false));
+  $('btn-next').addEventListener('click', () => startQuestion(true, state.forceInterdisciplinary));
+  $('btn-back').addEventListener('click', () => { $('view-quiz').classList.add('hidden'); $('view-setup').classList.remove('hidden'); });
+  $('btn-change').addEventListener('click', () => { $('view-quiz').classList.add('hidden'); $('view-setup').classList.remove('hidden'); });
+
+  function copyTextSync(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;width:2em;height:2em;padding:0;border:none;outline:none;box-shadow:none;background:transparent;opacity:0.01;';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+    return ok;
+  }
+
+  $('btn-prompt-close').addEventListener('click', () => $('prompt-modal').classList.add('hidden'));
+  $('prompt-modal').addEventListener('click', e => { if (e.target === $('prompt-modal')) $('prompt-modal').classList.add('hidden'); });
+  $('btn-prompt-copy-manual').addEventListener('click', async () => {
+    const txt = $('prompt-fallback-text').value;
+    let ok = copyTextSync(txt);
+    if (!ok && navigator.clipboard) {
+      try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) {}
+    }
+    $('prompt-fallback-text').focus();
+    $('prompt-fallback-text').select();
+    toast(ok ? 'Prompt copiado!' : 'Selecione o texto acima e toque em Copiar.', ok ? 'ok' : 'err');
+  });
+
+  $('btn-gemini-web').addEventListener('click', async () => {
+    if (integrityLocked) return;
+    const discObj = CURRICULUM[state.area].discs[state.disc];
+    const activeTopic = $('custom-topic').value.trim() || state.topic;
+
+    const modeDesc = state.mode === 1
+      ? 'Crie 1 questão inédita objetiva de fixação (direta e clara)'
+      : state.mode === 3
+      ? 'Apresente 1 questão real que já caiu em provas anteriores do ENEM (informando o ano)'
+      : 'Crie 1 questão inédita contextualizada no estilo oficial do ENEM';
+
+    const textPrompt = `Atue como professor elaborador do ENEM. ${modeDesc} de ${discObj.label} sobre "${activeTopic}", com comando claro e 5 alternativas (A a E). Aguarde minha resposta antes de mostrar o gabarito comentado.`;
+
+    // Tenta cópia síncrona primeiro (funciona em file:/// sem perder o gesto do clique)
+    let copied = copyTextSync(textPrompt);
+
+    // Fallback para API moderna em ambientes HTTPS
+    if (!copied && navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(textPrompt);
+        copied = true;
+      } catch (e) {}
+    }
+
+    if (copied) {
+      toast('Prompt copiado! Cole (Ctrl+V) no Gemini Web.', 'ok');
+      window.open('https://gemini.google.com/app', '_blank', 'noopener');
+    } else {
+      $('prompt-fallback-text').value = textPrompt;
+      $('prompt-modal').classList.remove('hidden');
+      setTimeout(() => {
+        $('prompt-fallback-text').focus();
+        $('prompt-fallback-text').select();
+      }, 40);
+    }
+  });
+
+  $('btn-exams-top').addEventListener('click', () => {
+    renderExamsUI();
+    $('exams-modal').classList.remove('hidden');
+    loadCloudPortals();
+  });
+  $('btn-exams-close').addEventListener('click', () => $('exams-modal').classList.add('hidden'));
+  $('exams-modal').addEventListener('click', e => { if (e.target === $('exams-modal')) $('exams-modal').classList.add('hidden'); });
+
+  $('btn-add-exam').addEventListener('click', () => {
+    const cat = $('exam-add-cat').value;
+    const name = $('exam-add-name').value.trim();
+    const url = $('exam-add-url').value.trim();
+    if (!name || !/^https?:\/\//i.test(url)) { toast('Informe o nome e uma URL válida (https://...).', 'err'); return; }
+    const cur = getExamsList();
+    cur.push({ cat, name, url, hidden: false });
+    saveExamsList(cur, true);
+    $('exam-add-name').value = '';
+    $('exam-add-url').value = '';
+    showTestOut(`Portal "${name}" adicionado e sincronizado na Planilha Google.`, true);
+  });
+
+  $('btn-reset-exams').addEventListener('click', () => {
+    const defList = DEFAULT_EXAMS.map(x => ({ ...x, hidden: false }));
+    saveExamsList(defList, true);
+    showTestOut('Lista de portais restaurada para o padrão e sincronizada na nuvem.', true);
+  });
+
+  $('btn-projector').addEventListener('click', () => {
+    state.projector = !state.projector;
+    document.body.classList.toggle('projector', state.projector);
+    $('btn-projector').classList.toggle('btn-proj-on', state.projector);
+    toast(state.projector ? 'Modo Projetor ativado.' : 'Modo Projetor desativado.', 'ok');
+  });
+
+  $('btn-clear-key-top').addEventListener('click', () => {
+    try { sessionStorage.removeItem(S_KEY); sessionStorage.removeItem(S_MOD); } catch (e) {}
+    syncKeyUI();
+    $('admin-view').classList.add('hidden');
+    toast('Chave removida da sessão.', 'ok');
+  });
+
+  $('btn-lock').addEventListener('click', openLogin);
+  $('btn-login-close').addEventListener('click', () => $('login-modal').classList.add('hidden'));
+  $('btn-login-cancel').addEventListener('click', () => $('login-modal').classList.add('hidden'));
+  $('login-modal').addEventListener('click', e => { if (e.target === $('login-modal')) $('login-modal').classList.add('hidden'); });
+  $('login-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const typed = $('login-token').value.trim().toUpperCase();
+    if (sha256Hex(typed) === DEV_HASH) {
+      activeAdminToken = typed;
+      $('login-modal').classList.add('hidden');
+      syncKeyUI();
+      renderStats();
+      $('admin-view').classList.remove('hidden');
+      loadCloudPortals();
+    } else {
+      $('login-err').classList.remove('hidden');
+    }
+  });
+  $('btn-admin-exit').addEventListener('click', () => {
+    activeAdminToken = '';
+    cloudData = null;
+    $('admin-view').classList.add('hidden');
+  });
+
+  $('btn-sync-cloud').addEventListener('click', () => {
+    const btn = $('btn-sync-cloud');
+    btn.disabled = true;
+    btn.textContent = 'Carregando...';
+
+    const cbName = 'arenaSheetCb_' + Date.now();
+    const script = document.createElement('script');
+    const timer = setTimeout(() => {
+      cleanup();
+      toast('Tempo esgotado ao ler a planilha.', 'err');
+    }, 15000);
+
+    function cleanup() {
+      clearTimeout(timer);
+      delete window[cbName];
+      if (script.parentNode) script.remove();
+      btn.disabled = false;
+      btn.textContent = 'Carregar Planilha (Nuvem)';
+    }
+
+    window[cbName] = (j) => {
+      cleanup();
+      if (j && j.status === 'ok' && Array.isArray(j.records)) {
+        cloudData = j.records;
+        renderStats(cloudData);
+        toast(`Planilha carregada: ${cloudData.length} respostas consolidadas.`, 'ok');
+      } else {
+        toast('Token recusado ou planilha vazia.', 'err');
+      }
+    };
+
+    script.onerror = () => {
+      cleanup();
+      toast('Erro de conexão com a planilha.', 'err');
+    };
+
+    script.src = `${SHEET_URL}?token=${encodeURIComponent(activeAdminToken)}&callback=${cbName}`;
+    document.body.appendChild(script);
+  });
+
+  $('btn-gen-sig').addEventListener('click', () => {
+    const txt = $('sig-new-text').value.trim();
+    if (!txt) { toast('Digite o novo texto do rodapé.', 'err'); return; }
+    const b64 = encodeB64Utf8(txt);
+    const sig = computeCredSig(txt);
+    const code = `  const CRED_DATA = '${b64}';\n  const CRED_SIG = '${sig}';`;
+    $('sig-output').textContent = code;
+    $('sig-output').classList.remove('hidden');
+    $('btn-copy-sig').classList.remove('hidden');
+  });
+
+  $('btn-copy-sig').addEventListener('click', async () => {
+    const code = $('sig-output').textContent;
+    try { await navigator.clipboard.writeText(code); } catch (e) {}
+    toast('Linhas copiadas! Cole no lugar de CRED_DATA e CRED_SIG no HTML.', 'ok');
+  });
+
+  $('btn-save-key').addEventListener('click', () => {
+    const v = $('api-input').value.trim();
+    if (!v) { toast('Cole uma API Key válida.', 'err'); return; }
+    try { sessionStorage.setItem(S_KEY, v); sessionStorage.removeItem(S_MOD); } catch (e) {}
+    syncKeyUI();
+    showTestOut('API Key salva na sessão atual.', true);
+  });
+
+  $('btn-del-key').addEventListener('click', () => {
+    try { sessionStorage.removeItem(S_KEY); sessionStorage.removeItem(S_MOD); } catch (e) {}
+    syncKeyUI();
+    $('test-output').classList.add('hidden');
+    toast('Chave apagada.', 'ok');
+  });
+
+  $('btn-test-ia').addEventListener('click', async () => {
+    const k = $('api-input').value.trim() || getKey();
+    $('btn-test-ia').disabled = true;
+    try {
+      if (k) {
+        const m = await detectModel(k, true);
+        showTestOut(`Conexão IA com Chave OK! Modelo ativo: ${m}`, true);
+      } else {
+        const r = await fetch('https://text.pollinations.ai/ping');
+        if (r.ok) showTestOut('IA Gratuita Aberta (Sem Chave) ONLINE e funcionando direto do arquivo!', true);
+        else showTestOut('Falha ao conectar na IA Gratuita.', false);
+      }
+    } catch (e) {
+      showTestOut(`Falha na IA: ${e.message}`, false);
+    } finally { $('btn-test-ia').disabled = false; }
+  });
+
+  $('btn-test-enem').addEventListener('click', async () => {
+    $('btn-test-enem').disabled = true;
+    try {
+      const r = await fetch('https://api.enem.dev/v1/exams/2023/questions?limit=1&offset=90');
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json();
+      if (j?.questions?.length) showTestOut('API Pública ENEM (enem.dev) ONLINE e acessível na sua rede!', true);
+      else showTestOut('API respondeu sem questões.', false);
+    } catch (e) {
+      showTestOut(`Sem acesso à API Pública (${e.message}). O Modo Paramétrico Offline continua funcionando.`, false);
+    } finally { $('btn-test-enem').disabled = false; }
+  });
+
+  $('btn-csv').addEventListener('click', () => {
+    let data = [];
+    try { data = JSON.parse(localStorage.getItem(L_STATS) || '[]'); } catch (e) {}
+    if (!data.length) { toast('Sem dados para exportar.', 'err'); return; }
+    const csv = '\uFEFFData;Disciplina;Tema;Resultado\n' + data.map(r => `${new Date(r.ts).toLocaleString('pt-BR')};${r.d};"${String(r.t).replace(/"/g,'""')}";${r.ok ? 'Acerto' : 'Erro'}`).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    a.download = 'relatorio_arena_enem.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+
+  $('btn-reset').addEventListener('click', () => {
+    const b = $('btn-reset');
+    if (!state.resetArmed) {
+      state.resetArmed = true;
+      b.textContent = 'Confirmar: Zerar Tudo?';
+      b.style.background = '#DC2626'; b.style.color = '#fff';
+      state.resetTimer = setTimeout(() => { state.resetArmed = false; b.textContent = 'Zerar Estatísticas'; b.style.background = '#FFFBEB'; b.style.color = '#92400E'; }, 4000);
+    } else {
+      clearTimeout(state.resetTimer);
+      state.resetArmed = false;
+      try { localStorage.removeItem(L_STATS); } catch (e) {}
+      b.textContent = 'Zerar Estatísticas'; b.style.background = '#FFFBEB'; b.style.color = '#92400E';
+      renderStats();
+      toast('Estatísticas zeradas.', 'ok');
+    }
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'l') { e.preventDefault(); openLogin(); }
+  });
+
+  initFooterIntegrity();
+  renderAreas();
+  renderDiscs();
+  setMode(2);
+  syncKeyUI();
+  loadCloudPortals();
+});
+</script>
+</body>
+</html>
